@@ -9,17 +9,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-# Add tracker-core to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "tracker-core" / "src"))
+# Add tracker-core to path (sibling repo: <parent>/tracker-core/src)
+sys.path.insert(0, str(Path(__file__).parent.parent / "tracker-core" / "src"))
 
 from tracker_core.schema import Provider, VerificationStatus
-from tracker_core.adapters.seed import create_seed_providers, SEED_PROVIDERS
+from tracker_core.adapters.seed import create_seed_providers
 from tracker_core.adapters.google_ai_studio import GoogleAIStudioAdapter
-from tracker_core.scheduler import TrackerScheduler
 from tracker_core.reporter_html import get_html_reporter
 from tracker_core.store import ProviderStorage
 from tracker_core.cache import FileCache
-from tracker_core.discovery import DiscoveryEngine, run_discovery
+from tracker_core.discovery import run_discovery
 
 
 logger = logging.getLogger(__name__)
@@ -160,13 +159,13 @@ class FreeAPITracker:
                 "description": self._format_description(p)
             })
 
-        output_path = output_path or self.reports_dir / f"report_{datetime.utcnow().strftime('%Y%m%d')}.html"
+        output_path = output_path or self.reports_dir / f"report_{datetime.now(timezone.utc).strftime('%Y%m%d')}.html"
 
         html = self.reporter.render(
             api_items=api_items,
             news_items=[],  # Empty for API tracker
-            report_date=datetime.utcnow().strftime("%Y-%m-%d"),
-            generated_at=datetime.utcnow().strftime("%H:%M UTC"),
+            report_date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            generated_at=datetime.now(timezone.utc).strftime("%H:%M UTC"),
             persona_image_url=None
         )
 
